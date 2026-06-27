@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CA Inter Study Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="p-8 bg-gray-50">
+
+    <!-- SELECTION PAGE (Jo aapne image mein dikhaya) -->
+    <div id="selection-page" class="max-w-6xl mx-auto">
+        <h1 class="text-2xl font-bold mb-6 text-gray-800">Your CA Buddy - Select Revision</h1>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <button onclick="loadRevision('Revision 1')" class="p-6 bg-white border-2 border-blue-500 rounded-xl shadow hover:shadow-lg transition">
+                <h3 class="font-bold text-lg text-blue-600">Revision 1</h3>
+                <p class="text-sm text-gray-500">June-July • 6 hrs/day</p>
+            </button>
+            <button onclick="loadRevision('Revision 2')" class="p-6 bg-white border rounded-xl shadow hover:shadow-lg transition">
+                <h3 class="font-bold text-lg text-gray-800">Revision 2</h3>
+                <p class="text-sm text-gray-500">Student picks dates • 12 hrs/day</p>
+            </button>
+            <button onclick="loadRevision('Revision 3')" class="p-6 bg-white border rounded-xl shadow hover:shadow-lg transition">
+                <h3 class="font-bold text-lg text-gray-800">Revision 3</h3>
+                <p class="text-sm text-gray-500">18-21 Aug • fixed</p>
+            </button>
+            <button onclick="loadRevision('Exam Day')" class="p-6 bg-white border rounded-xl shadow hover:shadow-lg transition">
+                <h3 class="font-bold text-lg text-orange-600">Exam Day</h3>
+                <p class="text-sm text-gray-500">1 Sep 7PM - 3 Sep 11AM</p>
+            </button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE (Hidden by default) -->
+    <div id="dashboard-page" class="hidden max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-lg mt-8">
+        <button onclick="goBack()" class="mb-4 text-blue-600 font-bold">← Back to Selection</button>
+        <h2 id="page-title" class="text-2xl font-bold mb-6">Revision Plan</h2>
+        
+        <div id="planner-content">
+            <table class="w-full border-collapse border mb-6">
+                <thead><tr class="bg-gray-200"><th class="p-2 border">Chapter</th><th class="p-2 border">Comfortable</th><th class="p-2 border">Not Comfortable</th></tr></thead>
+                <tbody id="chapter-list"></tbody>
+            </table>
+            <div class="flex gap-4">
+                <button id="generate-btn" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg disabled:bg-gray-400" disabled>Set my schedule →</button>
+                <button onclick="downloadPDF()" class="bg-green-600 text-white font-bold py-3 px-6 rounded-lg">Save as PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chapters = ["Basic Concepts", "Residential Status", "Salaries", "PGBP", "GST Basics", "ITC"];
+        
+        // Initializing Table
+        const list = document.getElementById('chapter-list');
+        chapters.forEach((ch, index) => {
+            list.innerHTML += `<tr class="border-b"><td class="p-2 border">${ch}</td><td class="p-2 border text-center"><input type="radio" name="ch${index}" onchange="validateForm()"></td><td class="p-2 border text-center"><input type="radio" name="ch${index}" onchange="validateForm()"></td></tr>`;
+        });
+
+        function loadRevision(title) {
+            document.getElementById('selection-page').classList.add('hidden');
+            document.getElementById('dashboard-page').classList.remove('hidden');
+            document.getElementById('page-title').innerText = title;
+        }
+
+        function goBack() {
+            document.getElementById('selection-page').classList.remove('hidden');
+            document.getElementById('dashboard-page').classList.add('hidden');
+        }
+
+        function validateForm() {
+            const selected = document.querySelectorAll('input[type="radio"]:checked');
+            document.getElementById('generate-btn').disabled = (selected.length < chapters.length);
+        }
+
+        function downloadPDF() {
+            html2pdf().from(document.getElementById('dashboard-page')).save('Planner.pdf');
+        }
+    </script>
+</body>
+</html>
